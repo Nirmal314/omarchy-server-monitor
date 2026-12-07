@@ -20,6 +20,27 @@ omarchy plugin add https://github.com/Nirmal314/omarchy-server-monitor.git --ena
 
 Click the server icon in the right section of the bar, enter `user@host` and the port (22 by default), then save. The server must accept a key available to Omarchy’s desktop session. On first connection, use an interactive SSH session to verify and accept the host key.
 
+### Set up SSH key access
+
+Run these commands on the Omarchy machine. Use an existing SSH key if one is already set up. Otherwise, create an Ed25519 key with `ssh-keygen -t ed25519` and accept the default path if it is unused.
+
+Copy the **public** key to the server account. Replace `user@host` and `22` with your destination and port, and adjust the key path if you use a different key.
+
+```sh
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 22 user@host
+```
+
+Verify the server's host-key fingerprint if prompted, then authenticate with the server account's password or another allowed method. If the server only accepts preinstalled keys, have its administrator add the public key to that account's `~/.ssh/authorized_keys`.
+
+Test the same kind of login the widget uses.
+
+```sh
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes \
+  -o PreferredAuthentications=publickey -p 22 user@host true
+```
+
+A successful check exits without asking for input. For a passphrase-protected key, run `ssh-add ~/.ssh/id_ed25519` with the SSH agent available to your desktop session.
+
 ## Bar and details panel
 
 | Indicator | Meaning |
