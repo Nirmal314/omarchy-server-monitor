@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "local.private-server",
-  "name": "Private Server",
+  "id": "archer-nemo.server-monitor",
+  "name": "Server Monitor",
   "version": "1.2.0",
-  "author": "Local",
+  "author": "Nirmal Ambasana",
   "description": "Check a private server and view Linux system metrics over SSH.",
   "kinds": [
     "bar-widget"
@@ -12,7 +12,7 @@
     "barWidget": "Widget.qml"
   },
   "barWidget": {
-    "displayName": "Private Server",
+    "displayName": "Server Monitor",
     "description": "SSH reachability, CPU and memory history, root storage usage and uptime",
     "category": "Network",
     "allowMultiple": false,

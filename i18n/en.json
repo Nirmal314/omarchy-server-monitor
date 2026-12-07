@@ -1,5 +1,5 @@
 {
-  "name": "Private Server",
+  "name": "Server Monitor",
   "configure": "Enter the SSH destination to start monitoring.",
   "pending": "Waiting for a check",
   "checking": "Checking SSH…",

@@ -11,7 +11,7 @@ import "Probe.js" as Probe
 
 Ui.Panel {
     id: root
-    moduleName: "local.private-server"
+    moduleName: "archer-nemo.server-monitor"
     implicitWidth: button.implicitWidth
     implicitHeight: button.implicitHeight
 
