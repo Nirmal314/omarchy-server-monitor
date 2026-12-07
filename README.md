@@ -8,6 +8,8 @@ See whether a Linux server is reachable over SSH from the top bar. Open the pane
 | Install path | `~/.config/omarchy/plugins/archer-nemo.server-monitor/` |
 | Target | Omarchy 4.5+ and a Linux server with SSH access |
 
+![Server Monitor details panel showing SSH status, CPU and RAM history, and root storage for a demo server](preview.png)
+
 ## Install
 
 Install directly from GitHub on your Omarchy machine.
