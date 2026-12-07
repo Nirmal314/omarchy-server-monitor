@@ -1,32 +1,68 @@
-# Server Monitor
+# Server Monitor for Omarchy
 
-An Omarchy bar widget for monitoring one Linux server over SSH. The bar shows SSH status and uses the theme's danger color when CPU usage exceeds 90%. Open the panel for CPU and RAM history, root storage usage, and uptime.
+See whether a Linux server is reachable over SSH from the top bar. Open the panel for CPU and RAM history, root filesystem capacity, and uptime.
+
+| | |
+| --- | --- |
+| Plugin ID | `archer-nemo.server-monitor` |
+| Install path | `~/.config/omarchy/plugins/archer-nemo.server-monitor/` |
+| Target | Omarchy 4.5+ and a Linux server with SSH access |
 
 ## Install
 
-Requires Omarchy 4.5 or newer, Bash, and OpenSSH on the desktop. The Linux server needs a shell, `awk`, `df`, `head`, `sleep`, `uname`, and readable `/proc` metrics.
-
-Copy the HTTPS clone URL from this private repository. On the Omarchy machine, authenticate GitHub CLI with an account that has access, then configure Git to use its credentials.
+Sign in with a GitHub account that can access this private repository and configure Git to use those credentials. Then add the plugin.
 
 ```sh
 gh auth login --hostname github.com --git-protocol https
 gh auth setup-git --hostname github.com
-omarchy plugin add 'HTTPS_CLONE_URL' --enable
+omarchy plugin add https://github.com/Nirmal314/omarchy-server-monitor.git --enable
 ```
 
-An SSH clone URL also works with a GitHub SSH key that can authenticate without a prompt. GitHub repository access and the monitored server's SSH access are separate.
+An SSH clone URL also works if GitHub accepts your SSH key without a prompt. This is separate from the key used to monitor the server.
 
-## Configure
+Click the server icon in the right section of the bar, enter `user@host` and the port (22 by default), then save. The server must accept a key available to Omarchy’s desktop session. On first connection, use an interactive SSH session to verify and accept the host key.
 
-Open the widget, enter the server's `user@host` and port, and save. The default port is 22. The server must be reachable from the desktop, have a trusted host key, and accept an SSH key available to the desktop session. Verify the host fingerprint in an interactive SSH session before accepting it.
+## Bar and details panel
 
-Use **I** to change the refresh interval from its default of 60 seconds. **F5** refreshes, **P** pauses or resumes checks, **O** opens SSH, and **E** edits the connection. **Tab** moves between controls and **Esc** backs out.
+| Indicator | Meaning |
+| --- | --- |
+| Gray dot | No completed SSH check yet |
+| Green dot | Last SSH check succeeded |
+| Red dot | Last SSH check failed |
+| Danger-colored server icon | Latest CPU reading exceeded 90% |
 
-The widget stores its server settings in Omarchy's local bar configuration. Background checks run read-only commands over SSH. History stays in memory.
+The details panel shows the server's hostname, up to 30 minutes of CPU and RAM samples, and used, total, and available space for the filesystem mounted at `/`.
+
+| Key in the panel | Action |
+| --- | --- |
+| **F5** | Refresh now |
+| **P** | Pause or resume automatic checks |
+| **O** | Open an interactive SSH terminal |
+| **E** | Edit the SSH connection |
+| **I** | Set the refresh interval (15–3,600 seconds, default 60) |
+| **Tab** / **Shift+Tab** | Move between controls |
+| **Esc** | Cancel editing or close the panel |
+
+## Probe behavior
+
+- Background checks use SSH keys and require a trusted host key. They disable SSH agent, X11, and port forwarding. The explicit **Open SSH** action uses your normal SSH configuration.
+- Each widget instance allows a single active probe and spaces probe starts at least three seconds apart, including manual refreshes. Automatic checks run at the selected interval and can be paused.
+- The SSH connection gets five seconds to establish. The local SSH process has a ten-second deadline, with one additional second for forced cleanup. The widget reads at most 512 bytes per check.
+- The server runs a fixed, read-only command sequence without sudo. CPU measurement reads `/proc/stat` twice with a one-second sleep in between. The root filesystem query has its own two-second deadline and a one-second forced cleanup window. If a compatible server-side `timeout` is unavailable or the disk query fails, storage shows as unavailable and other metrics still work.
+- The desktop needs Bash, OpenSSH, and GNU coreutils. The server needs a POSIX shell, standard Unix tools, and readable Linux `/proc` metrics. A `timeout` command that supports `-k` is also required for storage readings. History stays in memory, and the SSH destination is saved in Omarchy’s local bar settings.
 
 ## Update or remove
 
 ```sh
 omarchy plugin update archer-nemo.server-monitor
 omarchy plugin remove archer-nemo.server-monitor
+```
+
+## Validate a local checkout
+
+Run these from the repository root. The probe tests use a local SSH stub and require no server access.
+
+```sh
+omarchy plugin validate .
+bash tests/probe.sh
 ```

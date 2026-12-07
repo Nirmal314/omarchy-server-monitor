@@ -46,10 +46,11 @@ Ui.Panel {
     }
 
     function refresh() {
-        if (!target || probe.running)
+        if (!target || probe.running || probeCooldown.running)
             return;
         sampledTarget = target;
         probe.command = ["bash", decodeURIComponent(String(Qt.resolvedUrl("probe.sh")).replace(/^file:\/\//, "")), destination, String(port)];
+        probeCooldown.restart();
         probe.running = true;
     }
 
@@ -105,6 +106,13 @@ Ui.Panel {
         serverName = "";
         if (target && automatic && !paused)
             initialCheck.restart();
+    }
+
+    Timer {
+        id: probeCooldown
+        interval: 3000
+        onTriggered: if (root.target !== root.sampledTarget && root.automatic && !root.paused)
+            root.refresh()
     }
 
     Timer {
@@ -615,7 +623,7 @@ Ui.Panel {
                         onActiveFocusChanged: if (activeFocus)
                             viewport.reveal(refreshButton)
                         focusable: true
-                        enabled: !probe.running
+                        enabled: !probe.running && !probeCooldown.running
                         onClicked: root.refresh()
                     }
                     Ui.Button {

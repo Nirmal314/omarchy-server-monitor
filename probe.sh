@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -u
 
-destination=$1
-port=$2
-if [[ ! $destination =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@:%-]{0,253}$ ||
+destination=${1-}
+port=${2-}
+destination_pattern='^[a-zA-Z0-9_][a-zA-Z0-9_.-]*@[a-zA-Z0-9_:][a-zA-Z0-9_.:%-]*$'
+if [[ ${#destination} -gt 253 || ! $destination =~ $destination_pattern ||
       ! $port =~ ^[1-9][0-9]{0,4}$ ]] || (( port > 65535 )); then
     exit 2
 fi
 
-options=(-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5
+options=(-n -T -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=5
     -o PreferredAuthentications=publickey -o ConnectionAttempts=1 -o ClearAllForwardings=yes -o PermitLocalCommand=no
+    -o ForwardAgent=no -o ForwardX11=no -o UpdateHostKeys=no
     -o RemoteCommand=none -o ControlMaster=no -o ControlPath=none)
 options+=(-p "$port")
 
@@ -33,10 +35,15 @@ if [ -r /proc/stat ] && [ -r /proc/meminfo ] && [ -r /proc/uptime ]; then
          END { if (found && total > 0) printf "ram %d\n", 100 * (total - available) / total }' /proc/meminfo
     awk 'NR == 1 { printf "uptime %.0f\n", int($1) }' /proc/uptime
 fi
-df -Pk / 2>/dev/null | awk 'NR == 2 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^-?[0-9]+$/ {
-    printf "storage %s %s %.0f\n", $3, $2, ($4 < 0 ? 0 : $4)
-}'
-:
+# A slow filesystem must not keep the background probe waiting on storage.
+# Leave storage unavailable when the remote host has no compatible timeout.
+if command -v timeout >/dev/null 2>&1; then
+    if disk=$(timeout -k 1 2 df -Pk / 2>/dev/null); then
+        printf '%s\n' "$disk" | awk 'NR == 2 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ && $4 ~ /^-?[0-9]+$/ {
+            printf "storage %s %s %.0f\n", $3, $2, ($4 < 0 ? 0 : $4)
+        }'
+    fi
+fi
 REMOTE
 )
 

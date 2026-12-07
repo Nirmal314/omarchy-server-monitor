@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "archer-nemo.server-monitor",
   "name": "Server Monitor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Nirmal Ambasana",
   "description": "Check a private server and view Linux system metrics over SSH.",
   "kinds": [
