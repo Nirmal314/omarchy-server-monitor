@@ -10,15 +10,13 @@ See whether a Linux server is reachable over SSH from the top bar. Open the pane
 
 ## Install
 
-Sign in with a GitHub account that can access this private repository and configure Git to use those credentials. Then add the plugin.
+Install directly from GitHub on your Omarchy machine.
 
 ```sh
-gh auth login --hostname github.com --git-protocol https
-gh auth setup-git --hostname github.com
 omarchy plugin add https://github.com/Nirmal314/omarchy-server-monitor.git --enable
 ```
 
-An SSH clone URL also works if GitHub accepts your SSH key without a prompt. This is separate from the key used to monitor the server.
+## Connect to a server
 
 Click the server icon in the right section of the bar, enter `user@host` and the port (22 by default), then save. The server must accept a key available to Omarchy’s desktop session. On first connection, use an interactive SSH session to verify and accept the host key.
 
