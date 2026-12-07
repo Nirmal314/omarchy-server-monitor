@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "local.private-server",
+  "name": "Private Server",
+  "version": "1.2.0",
+  "author": "Local",
+  "description": "Check a private server and view Linux system metrics over SSH.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "Private Server",
+    "description": "SSH reachability, CPU and memory history, root storage usage and uptime",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "schema": [
+      {
+        "key": "interval",
+        "type": "integer",
+        "label": "Refresh interval in seconds",
+        "min": 15,
+        "max": 3600,
+        "defaultValue": 60
+      },
+      {
+        "key": "automatic",
+        "type": "boolean",
+        "label": "Automatically check over SSH",
+        "defaultValue": true
+      }
+    ]
+  }
+}
